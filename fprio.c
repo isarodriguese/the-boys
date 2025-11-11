@@ -43,13 +43,16 @@ struct fprio_t *fprio_destroi (struct fprio_t *f)
 	if (f == NULL) return NULL;
 
 	atual = f->prim;
-	while (atual != f->fim) //?
+	while (atual != f->fim)
 	{
 		prox = atual->prox;
 		free(atual->item);
 		free(atual);
 		atual = prox;
 	}
+
+	free(atual->item); //libera o último nodo que não entra no laço
+	free(atual);
 
 	free(f);
 
@@ -61,7 +64,7 @@ struct fprio_t *fprio_destroi (struct fprio_t *f)
 // na ordem em que inseriu).
 // Inserir duas vezes o mesmo item (o mesmo ponteiro) é um erro.
 // Retorno: número de itens na fila após a operação ou -1 se erro.
-int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)
+int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)//conferir
 {
 	if ((f == NULL) || (item == NULL)) return -1;
 	
@@ -117,6 +120,8 @@ void *fprio_retira (struct fprio_t *f, int *tipo, int *prio)
 	void *item;
 
 	if ((f == NULL) || (tipo == NULL) || (prio == NULL) || (fprio_tamanho(f) == 0)) return NULL;
+
+	if (fprio_tamanho(f) == 1) f->fim = NULL;
 
 	primeiro = f->prim;
 
