@@ -1,59 +1,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
-#include "mundo.h"
 #include "conjunto.h"
 #include "fila.h"
-
-struct heroi_t
-{
-	int ID;
-	struct cjto_t *habilidades;
-	int paciencia;
-	int velocidade;
-	int xp;
-	int baseID;
-};
-
-struct base_t
-{
-	int ID;
-	int lotacao;
-	struct cjto_t *presentes;
-	struct fila_t espera;
-	struct coord_t local;
-};
-
-struct missao_t
-{
-	int ID;
-	struct cjto_t *habilidades;
-	struct coord_t local;
-};
-
-struct mundo_t
-{
-	int nHerois;
-	struct heroi_t *Herois;
-
-	int nBases;
-	struct base_t *Bases;
-
-	int nMissoes;
-	struct missao_t *Missoes;
-
-	int nHabilidades;
-	int nCompostosV;
-
-	struct coord_t tamanho;
-	int relogio;
-};
-
-struct coord_t
-{
-	int x;
-	int y;
-};
+#include "mundo.h"
 
 struct mundo_t *inicia_mundo ()
 {

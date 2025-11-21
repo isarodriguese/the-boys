@@ -3,7 +3,7 @@
 
 // seus #includes vão aqui
 #include <stdio.h>
-#include <stdlib>
+#include <stdlib.h>
 #include <time.h>
 #include "conjunto.h"
 #include "fila.h"
@@ -12,6 +12,11 @@
 // seus #defines vão aqui
 
 // minimize o uso de variáveis globais
+
+void imprime_mundo (struct mundo_t *W)
+{
+    printf("Número de herois: %d\n Número de bases: %d\n Número de missões: %d\n Número de Habilidades: %d\n Número de compostosV: %d\n Tamanho do mundo: (%d, %d)\n Tempo: %d", W->nHerois, W->nBases, W->nMissoes, W->nHabilidades, W->nCompostosV, W->tamanho.x, W->tamanho.y, W->relogio);
+}
 
 void imprime_heroi(struct heroi_t *H)
 {
@@ -27,6 +32,16 @@ void imprime_heroi(struct heroi_t *H)
     } else {
         cjto_imprime(H->habilidades);  // imprime "item item ..." sem \n
         printf("\n");
+    }
+}
+
+void imprime_herois (struct mundo_t *W)
+{
+    int i;
+    for (i = 0; i < N_HEROIS; i++)
+    {
+        printf("Heroi %d: \n", i);
+        imprime_heroi(&W->Herois[i]);
     }
 }
 
@@ -53,19 +68,39 @@ void imprime_base(struct base_t *B)
     }
 }
 
+void imprime_bases (struct mundo_t *W)
+{
+    int i;
+    for (i = 0; i < N_BASES; i++)
+    {
+        printf("Base %d: \n", i);
+        imprime_base(&W->Bases[i]);
+    }		
+}
+
 void imprime_missao(struct missao_t *M)
 {
     printf("ID %d\n", M->ID);
     printf("  Local : (%d, %d)\n", M->local.x, M->local.y);
 
     printf("  Habilidades: ");
-    if (H->habilidades == NULL) {
+    if (M->habilidades == NULL) {
         printf("(nenhum conjunto)\n");
     } else {
         cjto_imprime(M->habilidades);  // imprime "item item ..." sem \n
         printf("\n");
     }
 }
+
+void imprime_missoes (struct mundo_t *W)
+{
+    int i;
+    for (i = 0; i < N_MISSOES; i++)
+    {
+        printf("Missão %d: \n", i);
+        imprime_missao(&W->Missoes[i]);
+    }		
+}	
 
 
 // programa principal
@@ -82,47 +117,14 @@ int main ()
 
 	struct mundo_t *W = inicia_mundo();
 
-	void imprime_mundo (struct mundo_t *W)
-	{
-		printf("Número de herois: %d\n Número de bases: %d\n Número de missões: %d\n Número de Habilidades: %d\n Número de compostosV: %d\n
-			Tamanho do mundo: (%d, %d)\n Tempo: %d", W->nHerois, W->nBases, W->nMissoes, W->nHabilidades, W->nCompostosV, W->tamanho.x, W->tamanho.y, W->relogio);
-	}
-
 	inicia_herois(W);
-
-	void imprime_herois (struct mundo_t *W)
-	{
-		int i;
-		for (i = 0; i < N_HEROIS; i++)
-		{
-			printf("Heroi %d: \n", i);
-			imprime_heroi(&mundo->Herois[i]);
-		}
-	}
-
 	inicia_bases(W);
-
-	void imprime_bases (struct mundo_t *W)
-	{
-		int i;
-		for (i = 0; i < N_BASES; i++)
-		{
-			printf("Base %d: \n", i);
-			imprime_base(&mundo->Bases[i]);
-		}		
-	}
-
     inicia_missoes(W);
 
-	void imprime_missoes (struct mundo_t *W)
-	{
-		int i;
-		for (i = 0; i < N_MISSOES; i++)
-		{
-			printf("Missão %d: \n", i);
-			imprime_missao(&mundo->Missoes[i]);
-		}		
-	}	
+    imprime_mundo(W);
+    imprime_herois(W);
+    imprime_bases(W);
+    imprime_missoes(W);
 
 	return (0) ;
 }

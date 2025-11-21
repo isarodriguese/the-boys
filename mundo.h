@@ -11,6 +11,12 @@
 #define N_MISSOES (T_FIM_DO_MUNDO / 100)
 #define N_COMPOSTOS_V (N_HABILIDADES * 3)
 
+struct coord_t
+{
+	int x;
+	int y;
+};
+
 struct heroi_t
 {
 	int ID;
@@ -26,7 +32,7 @@ struct base_t
 	int ID;
 	int lotacao;
 	struct cjto_t *presentes;
-	struct fila_t espera;
+	struct fila_t *espera;
 	struct coord_t local;
 };
 
@@ -53,12 +59,6 @@ struct mundo_t
 
 	struct coord_t tamanho;
 	int relogio;
-};
-
-struct coord_t
-{
-	int x;
-	int y;
 };
 
 struct mundo_t *inicia_mundo ();

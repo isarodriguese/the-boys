@@ -2,21 +2,6 @@
 #include <stdlib.h>
 #include "fila.h"
 
-// descreve um nodo da fila 
-struct fila_nodo_t
-{
-	int item;					// item associado ao nodo
-	struct fila_nodo_t *prox;	// próximo nodo
-};
-
-// descreve uma fila 
-struct fila_t
-{
-	struct fila_nodo_t *prim ;	// primeiro nodo da fila
-	struct fila_nodo_t *ult ;	// último nodo da fila
-	int num ;					// número de itens na fila
-};
-
 // Cria uma fila vazia.
 // Retorno: ponteiro para a fila criada ou NULL se erro.
 struct fila_t *fila_cria ()
@@ -41,14 +26,14 @@ struct fila_t *fila_destroi (struct fila_t *f)
 	if (f == NULL) return NULL;
 
 	atual = f->prim;
-	while (atual != f->ult) //?
+	while (atual != f->ult)
 	{
 		prox = atual->prox;
-		free(atual->item);
 		free(atual);
 		atual = prox;
 	}
 
+	free(f->ult);
 	free(f);
 
 	return NULL;
@@ -114,6 +99,8 @@ int fila_tamanho (struct fila_t *f)
 // Imprime o conteúdo da fila 
 void fila_imprime (struct fila_t *f)
 {
+	struct fila_nodo_t *aux;
+
 	aux = f->prim;
 	while (aux != f->ult)
 	{
