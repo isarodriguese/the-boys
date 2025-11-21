@@ -26,12 +26,12 @@ void imprime_heroi(struct heroi_t *H)
     printf("Velocidade: %d\n", H->velocidade);
     //printf("Base ID   : %d\n", H->baseID);
 
-    printf("  Habilidades: ");
+    printf("Habilidades: ");
     if (H->habilidades == NULL) {
         printf("(nenhum conjunto)\n");
     } else {
         cjto_imprime(H->habilidades);  // imprime "item item ..." sem \n
-        printf("\n");
+        printf("\n\n");
     }
 }
 
@@ -48,14 +48,14 @@ void imprime_herois (struct mundo_t *W)
 void imprime_base(struct base_t *B)
 {
     printf("ID %d\n", B->ID);
-    printf("  Lotação        : %d\n", B->lotacao);
-    printf("  Local : (%d, %d)\n", B->local.x, B->local.y);
+    printf("Lotação: %d\n", B->lotacao);
+    printf("Local: (%d, %d)\n", B->local.x, B->local.y);
 
     printf("  Presentes: ");
     if (B->presentes == NULL) {
         printf("(nenhum conjunto)\n");
     } else {
-        cjto_imprime(B->presentes);  // imprime "item item ..." sem \n
+        cjto_imprime(B->presentes);
         printf("\n");
     }
 
@@ -63,7 +63,7 @@ void imprime_base(struct base_t *B)
     if (B->espera == NULL) {
         printf("(nenhuma fila)\n");
     } else {
-        fila_imprime(B->espera);  // imprime "item item ..." sem \n
+        fila_imprime(B->espera);
         printf("\n");
     }
 }

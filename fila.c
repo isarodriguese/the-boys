@@ -102,6 +102,9 @@ void fila_imprime (struct fila_t *f)
 	struct fila_nodo_t *aux;
 
 	aux = f->prim;
+
+	if (aux == NULL) return;
+	
 	while (aux != f->ult)
 	{
 		printf("%d ", aux->item);
