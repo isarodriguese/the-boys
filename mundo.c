@@ -68,7 +68,7 @@ struct mundo_t *inicia_mundo ()
 	W->Bases = malloc(N_BASES * sizeof(struct base_t));
 
 	W->nMissoes = N_MISSOES;
-	W->Missoes = malloc(N_MISSOES * sizeof(struct missao_t);)
+	W->Missoes = malloc(N_MISSOES * sizeof(struct missao_t));
 
 	W->nHabilidades = N_HABILIDADES;
 	W->nCompostosV = N_COMPOSTOS_V;
@@ -77,7 +77,7 @@ struct mundo_t *inicia_mundo ()
 	W->tamanho.x = N_TAMANHO_MUNDO;
 	W->tamanho.y = N_TAMANHO_MUNDO;
 
-	return m;
+	return W;
 }
 
 void inicia_herois (struct mundo_t *W)
@@ -93,12 +93,12 @@ void inicia_herois (struct mundo_t *W)
 		H->paciencia = rand() % (101); //[0...100]
 		H->velocidade = (rand() % (5000 - 50 + 1)) + 50; //[50...5000]
 
-		int tam_cjto = (rand() % (3 - 1 + 1)) + 1 //[1...3]
+		int tam_cjto = (rand() % (3 - 1 + 1)) + 1; //[1...3]
 		H->habilidades = cjto_aleat(tam_cjto, N_HABILIDADES);
 	}
 }
 
-void inicia_bases (s)
+void inicia_bases (struct mundo_t *W)
 {
 	int i;
 
@@ -107,6 +107,26 @@ void inicia_bases (s)
 		struct base_t *B = &W->Bases[i];
 
 		B->ID = i;
-		//a completar
+		B->local.x = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
+		B->local.y = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
+		B->lotacao = (rand() % (10 - 3 + 1)) + 3;
+		B->presentes = cjto_cria(B->lotacao);
+		B->espera = fila_cria();
+	}
+}
+
+void inicia_missoes (struct mundo_t *W)
+{
+	int i;
+
+	for (i = 0; i < N_MISSOES; i++)
+	{
+		struct missao_t *M = &W->Missoes[i];
+
+		M->ID = i;
+		M->local.x = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
+		M->local.y = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
+		int tam_cjto = (rand() % (10 - 6 + 1)) + 6; //[6...10]
+		M->habilidades = cjto_aleat(tam_cjto, N_HABILIDADES);
 	}
 }

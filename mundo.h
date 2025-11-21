@@ -11,6 +11,62 @@
 #define N_MISSOES (T_FIM_DO_MUNDO / 100)
 #define N_COMPOSTOS_V (N_HABILIDADES * 3)
 
-struct 
+struct heroi_t
+{
+	int ID;
+	struct cjto_t *habilidades;
+	int paciencia;
+	int velocidade;
+	int xp;
+	int baseID;
+};
+
+struct base_t
+{
+	int ID;
+	int lotacao;
+	struct cjto_t *presentes;
+	struct fila_t espera;
+	struct coord_t local;
+};
+
+struct missao_t
+{
+	int ID;
+	struct cjto_t *habilidades;
+	struct coord_t local;
+};
+
+struct mundo_t
+{
+	int nHerois;
+	struct heroi_t *Herois;
+
+	int nBases;
+	struct base_t *Bases;
+
+	int nMissoes;
+	struct missao_t *Missoes;
+
+	int nHabilidades;
+	int nCompostosV;
+
+	struct coord_t tamanho;
+	int relogio;
+};
+
+struct coord_t
+{
+	int x;
+	int y;
+};
+
+struct mundo_t *inicia_mundo ();
+
+void inicia_herois (struct mundo_t *W);
+
+void inicia_bases (struct mundo_t *W);
+
+void inicia_missoes (struct mundo_t *W);
 
 #endif
