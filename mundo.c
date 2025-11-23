@@ -20,6 +20,8 @@ struct mundo_t *inicia_mundo ()
 	W->nMissoes = N_MISSOES;
 	W->Missoes = malloc(N_MISSOES * sizeof(struct missao_t));
 
+	//verifica alocação de vetor?
+
 	W->nHabilidades = N_HABILIDADES;
 	W->nCompostosV = N_COMPOSTOS_V;
 
