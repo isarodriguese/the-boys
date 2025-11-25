@@ -25,20 +25,26 @@ struct heroi_t
 	int velocidade;
 	int xp;
 	int baseID;
+	int vivo;
 };
 
 struct base_t
 {
 	int ID;
 	int lotacao;
+	int nMissoes;
 	struct cjto_t *presentes;
+	struct cjto_t *habilidades;
 	struct fila_t *espera;
+	int filaMAX;
 	struct coord_t local;
 };
 
 struct missao_t
 {
 	int ID;
+	int tentativas;
+	int cumprida;
 	struct cjto_t *habilidades;
 	struct coord_t local;
 };
@@ -59,6 +65,9 @@ struct mundo_t
 
 	struct coord_t tamanho;
 	int relogio;
+
+	int nEventos;
+	int acabou;
 };
 
 struct mundo_t *inicia_mundo ();
