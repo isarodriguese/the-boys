@@ -349,6 +349,8 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 
 void evento_fim (struct mundo_t *W, struct evento_t *evento, int T)
 {
+	(void)evento;
+	 
 	int i;
 	int herois_mortos = 0;
 	int missoes_cumpridas = 0;
