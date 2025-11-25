@@ -98,7 +98,7 @@ void inicia_missoes (struct mundo_t *W)
 void destroi_mundo (struct mundo_t *W)
 {
 	int i;
-	
+
 	if (W == NULL) return;
 
 	for (i = 0; i < W->nHerois; i++)
@@ -111,7 +111,7 @@ void destroi_mundo (struct mundo_t *W)
 
 	for (i = 0; i < W->nBases; i++)
 	{
-		struct heroi_t *B = &W->Bases[i];
+		struct base_t *B = &W->Bases[i];
 		B->presentes = cjto_destroi(B->presentes);
 		B->habilidades = cjto_destroi(B->habilidades);
 		B->espera = fila_destroi(B->espera);
@@ -121,7 +121,7 @@ void destroi_mundo (struct mundo_t *W)
 
 	for (i = 0; i < W->nMissoes; i++)
 	{
-		struct heroi_t *M = &W->Missoes[i];
+		struct missao_t *M = &W->Missoes[i];
 		M->habilidades = cjto_destroi(M->habilidades);
 	}
 	free(W->Missoes);
