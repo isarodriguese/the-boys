@@ -4,9 +4,13 @@
 #include "mundo.h"
 #include "conjunto.h"
 #include "fila.h"
+#include "fprio.h"
+#include "eventos.h"
 
 struct mundo_t *inicia_mundo ()
 {
+	srand(time(NULL));
+
 	struct mundo_t *W = malloc(sizeof(struct mundo_t));
 
 	if (W == NULL) return NULL;
@@ -20,7 +24,7 @@ struct mundo_t *inicia_mundo ()
 	W->nMissoes = N_MISSOES;
 	W->Missoes = malloc(N_MISSOES * sizeof(struct missao_t));
 
-	//verifica alocação de vetor?
+	//verificar alocação de vetor!!!!
 
 	W->nHabilidades = N_HABILIDADES;
 	W->nCompostosV = N_COMPOSTOS_V;
@@ -31,9 +35,12 @@ struct mundo_t *inicia_mundo ()
 	W->tamanho.x = N_TAMANHO_MUNDO;
 	W->tamanho.y = N_TAMANHO_MUNDO;
 
+	W->LEF = fprio_cria();
+
 	inicia_herois(W);
 	inicia_bases(W);
 	inicia_missoes(W);
+	eventos_iniciais(W);
 
 	return W;
 }
@@ -70,7 +77,7 @@ void inicia_bases (struct mundo_t *W)
 		B->local.x = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
 		B->local.y = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
 		B->lotacao = (rand() % (10 - 3 + 1)) + 3;
-		B->presentes = cjto_cria(B->lotacao);
+		B->presentes = cjto_cria(N_HEROIS);
 		B->habilidades = cjto_cria(N_HABILIDADES);
 		B->espera = fila_cria();
 		B->filaMAX = 0;
@@ -126,6 +133,8 @@ void destroi_mundo (struct mundo_t *W)
 	}
 	free(W->Missoes);
 	W->Missoes = NULL;
+
+	fprio_destroi(W->LEF);
 
 	free(W);
 }

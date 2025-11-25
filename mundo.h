@@ -68,6 +68,8 @@ struct mundo_t
 
 	int nEventos;
 	int acabou;
+
+	struct fprio_t *LEF;
 };
 
 struct mundo_t *inicia_mundo ();

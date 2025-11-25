@@ -8,13 +8,9 @@
 #include "fila.h"
 #include "fprio.h"
 
-extern struct fprio_t *LEF;
-
-void insere_na_LEF (int tipo, int tempo, int heroiID, int baseID, int missaoID)
+void agenda_evento (int tipo, int tempo, int heroiID, int baseID, int missaoID, struct fprio_t *LEF)
 {
 	struct evento_t *evento = malloc(sizeof(struct evento_t));
-
-	if (evento == NULL) return;
 	
 	evento->heroiID = heroiID;
 	evento->baseID = baseID;
@@ -72,18 +68,18 @@ void eventos_iniciais (struct mundo_t *W)
 
 		H->baseID = rand() % (N_BASES); //[0...N_BASES-1]
 		int T = rand() % (4320 - 0 + 1);
-		insere_na_LEF(EV_CHEGA, T, H->ID, H->baseID, -1); //na lef chega (tempo, H, base)
+		agenda_evento(EV_CHEGA, T, H->ID, H->baseID, -1, W->LEF); //na lef chega (tempo, H, base)
 	}
 
 	//missoes
 	for (i = 0; i < N_MISSOES; i++)
 	{
 		int T = rand() % (T_FIM_DO_MUNDO - 0 + 1);
-		insere_na_LEF(EV_MISSAO, T, -1, -1, i); //na lef missao (tempo, M)
+		agenda_evento(EV_MISSAO, T, -1, -1, i, W->LEF); //na lef missao (tempo, M)
 	}
 
 	//fim
-	insere_na_LEF(EV_FIM, T_FIM_DO_MUNDO, -1, -1, -1); //lef evento FIM, com T_FIM_DO_MUNDO , FIM (tempo)- tempo = T_FIM_DO_MUNDO
+	agenda_evento(EV_FIM, T_FIM_DO_MUNDO, -1, -1, -1, W->LEF); //lef evento FIM, com T_FIM_DO_MUNDO , FIM (tempo)- tempo = T_FIM_DO_MUNDO
 }
 
 void evento_chega (struct mundo_t *W, struct evento_t *evento, int T)
@@ -102,13 +98,13 @@ void evento_chega (struct mundo_t *W, struct evento_t *evento, int T)
 	if (espera)
 	{
 		printf("%6d: CHEGA HEROI %2d BASE %d (%2d/%2d) ESPERA\n", T, H->ID, H->baseID, B->presentes->num, B->lotacao);
-		insere_na_LEF(EV_ESPERA, T, H->ID, H->baseID, -1); //na lef o evento espera(agora, H, B)
+		agenda_evento(EV_ESPERA, T, H->ID, H->baseID, -1, W->LEF); //na lef o evento espera(agora, H, B)
 	}
 
 	else
 	{
 		printf("%6d: CHEGA HEROI %2d BASE %d (%2d/%2d) DESISTE\n", T, H->ID, H->baseID, B->presentes->num, B->lotacao);
-		insere_na_LEF(EV_DESISTE, T, H->ID, H->baseID, -1); //na lef o evento desiste(agora, H, B)
+		agenda_evento(EV_DESISTE, T, H->ID, H->baseID, -1, W->LEF); //na lef o evento desiste(agora, H, B)
 	}
 }
 
@@ -123,7 +119,7 @@ void evento_espera (struct mundo_t *W, struct evento_t *evento, int T)
 	if (tam_fila > B->filaMAX) B->filaMAX = tam_fila;
 
 	printf("%6d: ESPERA HEROI %2d BASE %d (%2d)\n", T, H->ID, B->ID, fila_tamanho(B->espera) - 1); //antes ou depois do insere?
-	insere_na_LEF(EV_AVISA, T, -1, B->ID, -1); //na lef o evento avisa(agora, B)
+	agenda_evento(EV_AVISA, T, -1, B->ID, -1, W->LEF); //na lef o evento avisa(agora, B)
 }
 
 void evento_desiste (struct mundo_t *W, struct evento_t *evento, int T)
@@ -132,8 +128,8 @@ void evento_desiste (struct mundo_t *W, struct evento_t *evento, int T)
 	struct base_t *D = &W->Bases[destino];
 	struct heroi_t *H = &W->Herois[evento->heroiID];
 
-	printf("%6d: DESIST HEROI %2d BASE %d\n", T, H->ID, evento->baseID);	
-	insere_na_LEF(EV_VIAJA, T, H->ID, D->ID, -1); //na lef o evento viaja(agora, H, D)
+	printf("%6d: DESISTE HEROI %2d BASE %d\n", T, H->ID, evento->baseID);
+	agenda_evento(EV_VIAJA, T, H->ID, D->ID, -1, W->LEF); //na lef o evento viaja(agora, H, D)
 }
 
 void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T)
@@ -158,7 +154,7 @@ void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T)
 		B->habilidades = novo;
 
 		printf("%6d: AVISA PORTEIRO BASE %d ADMITE %2d\n", T, B->ID, H->ID);
-		insere_na_LEF(EV_ENTRA, T, H->ID, B->ID, -1); //na lef o evento ENTRA(agora, H', B)
+		agenda_evento(EV_ENTRA, T, H->ID, B->ID, -1, W->LEF); //na lef o evento ENTRA(agora, H', B)
 	}
 }
 
@@ -169,7 +165,7 @@ void evento_entra (struct mundo_t *W, struct evento_t *evento, int T)
 	int TPB = 15 + H->paciencia * ((rand() % (20)) + 1);
 
 	printf("%6d: ENTRA HEROI %2d BASE %d (%2d/%2d) SAI %d\n", T, H->ID, B->ID, B->presentes->num, B->lotacao, T + TPB);
-	insere_na_LEF(EV_SAI, T + TPB, H->ID, B->ID, -1); // na lef SAI (agora + TPB, H, B) 
+	agenda_evento(EV_SAI, T + TPB, H->ID, B->ID, -1, W->LEF); // na lef SAI (agora + TPB, H, B) 
 }
 
 void evento_sai (struct mundo_t *W, struct evento_t *evento, int T)
@@ -186,8 +182,8 @@ void evento_sai (struct mundo_t *W, struct evento_t *evento, int T)
 	struct base_t *D = &W->Bases[destino];
 
 	printf("%6d: SAI HEROI %2d BASE %d (%2d/%2d)\n", T, H->ID, B->ID, B->presentes->num, B->lotacao);
-	insere_na_LEF(EV_VIAJA, T, H->ID, D->ID, -1); // na lef VIAJA(agora, H, D)
-	insere_na_LEF(EV_AVISA, T, -1, B->ID, -1); // na lef AVISA(agora, B)
+	agenda_evento(EV_VIAJA, T, H->ID, D->ID, -1, W->LEF); // na lef VIAJA(agora, H, D)
+	agenda_evento(EV_AVISA, T, -1, B->ID, -1, W->LEF); // na lef AVISA(agora, B)
 }
 
 void evento_viaja (struct mundo_t *W, struct evento_t *evento, int T)
@@ -199,8 +195,8 @@ void evento_viaja (struct mundo_t *W, struct evento_t *evento, int T)
 	int distancia = sqrt((D->local.x - B->local.x)*(D->local.x - B->local.x) + (D->local.y - B->local.y)*(D->local.y - B->local.y));
 	int duracao = distancia / H->velocidade;
 
-	printf("%6d: VIAJA HEROI %2d BASE %d BASE %d DIST %d VEL %d CHEGA %d", T, H->ID, B->ID, D->ID, distancia, H->velocidade, T + duracao);
-	insere_na_LEF(EV_CHEGA, T + duracao, H->ID, D->ID, -1); //na lef CHEGA(agora + duração, H, D)
+	printf("%6d: VIAJA HEROI %2d BASE %d BASE %d DIST %d VEL %d CHEGA %d\n", T, H->ID, B->ID, D->ID, distancia, H->velocidade, T + duracao);
+	agenda_evento(EV_CHEGA, T + duracao, H->ID, D->ID, -1, W->LEF); //na lef CHEGA(agora + duração, H, D)
 }
 
 void evento_morre (struct mundo_t *W, struct evento_t *evento, int T)
@@ -215,8 +211,8 @@ void evento_morre (struct mundo_t *W, struct evento_t *evento, int T)
 	// refaz o cjto de habilidades de todos os herois da base
 	recalcula_habilidades(W, B);
 
-	printf("%6d: MORRE HEROI %2d MISSAO %d", T, H->ID, M->ID);
-	insere_na_LEF(EV_AVISA, T, -1, B->ID, -1);
+	printf("%6d: MORRE HEROI %2d MISSAO %d\n", T, H->ID, M->ID);
+	agenda_evento(EV_AVISA, T, -1, B->ID, -1, W->LEF);
 }
 
 void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
@@ -307,9 +303,9 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 
 						printf("%6d: MISSAO %d CUMPRIDA BASE %d HABS: [ ", T, M->ID, BMP->ID);
 						cjto_imprime(BMP->habilidades);
-						printf(" ]");
+						printf(" ]\n");
 
-						insere_na_LEF(EV_MORRE, T, H->ID, -1, M->ID); //na lef evento morre(agora, H) adiciona missão para poder imprimir no evento morre
+						agenda_evento(EV_MORRE, T, H->ID, BMP->ID, M->ID, W->LEF); //na lef evento morre(agora, H) adiciona missão para poder imprimir no evento morre
 					}	
 					else H->xp++;
 				}
@@ -317,12 +313,9 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 		}
 		else
 		{
-			if (T + 24*60 < T_FIM_DO_MUNDO)
-			{
-				insere_na_LEF(EV_MISSAO, T + 24*60, -1, -1, M->ID); //na lef o evento missao para o dia seguinte
-				M->tentativas++;
-			}
-			printf("%6d: MISSAO %d IMPOSSIVEL", T, M->ID);
+			agenda_evento(EV_MISSAO, T + 24*60, -1, -1, M->ID, W->LEF); //na lef o evento missao para o dia seguinte
+			M->tentativas++;
+			printf("%6d: MISSAO %d IMPOSSIVEL\n", T, M->ID);
 		}
 	}
 
@@ -343,7 +336,7 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 		}
 		printf("%6d: MISSAO %d CUMPRIDA BASE %d HABS: [ ", T, M->ID, BMP->ID);
 		cjto_imprime(BMP->habilidades);
-		printf(" ]");
+		printf(" ]\n");
 	}
 }
 
@@ -419,9 +412,9 @@ void executa_simulacao (struct mundo_t *W)
 	int tipo, T;
 	struct evento_t *evento;
 
-	while ((W->acabou == 0) && (fprio_tamanho(LEF) > 0))
+	while ((W->acabou == 0) && (fprio_tamanho(W->LEF) > 0))
 	{
-		evento = (struct evento_t *) fprio_retira(LEF, &tipo, &T);
+		evento = (struct evento_t *) fprio_retira(W->LEF, &tipo, &T);
 		if (evento == NULL) return;
 
 		W->relogio = T;
@@ -440,6 +433,4 @@ void executa_simulacao (struct mundo_t *W)
 		
 		free(evento);
 	}
-
-	fprio_destroi(LEF);
 }
