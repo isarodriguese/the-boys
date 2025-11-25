@@ -168,7 +168,7 @@ void evento_entra (struct mundo_t *W, struct evento_t *evento, int T)
 	struct base_t *B = &W->Bases[evento->baseID];
 	int TPB = 15 + H->paciencia * ((rand() % (20)) + 1);
 
-	printf("%6d: ENTRA HEROI %2d BASE %d (%2d/%2d) SAI %d\n", T, H->ID, B->ID, B->presentes->num, B->lotacao);
+	printf("%6d: ENTRA HEROI %2d BASE %d (%2d/%2d) SAI %d\n", T, H->ID, B->ID, B->presentes->num, B->lotacao, T + TPB);
 	insere_na_LEF(EV_SAI, T + TPB, H->ID, B->ID, -1); // na lef SAI (agora + TPB, H, B) 
 }
 
@@ -176,7 +176,6 @@ void evento_sai (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
 	struct base_t *B = &W->Bases[evento->baseID];
-	int i;
 
 	cjto_retira(B->presentes, H->ID);
 
@@ -440,5 +439,5 @@ void executa_simulacao (struct mundo_t *W)
 		free(evento);
 	}
 
-	fila_destroi(LEF);
+	fprio_destroi(LEF);
 }
