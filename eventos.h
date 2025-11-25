@@ -1,6 +1,8 @@
 #ifndef EVENTOS
 #define EVENTOS
 
+#include "mundo.h"
+
 //constantes
 #define T_INICIO 0
 #define T_FIM_DO_MUNDO 525600

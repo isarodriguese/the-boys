@@ -94,3 +94,38 @@ void inicia_missoes (struct mundo_t *W)
 		M->habilidades = cjto_aleat(tam_cjto, N_HABILIDADES);
 	}
 }
+
+void destroi_mundo (struct mundo_t *W)
+{
+	int i;
+	
+	if (W == NULL) return;
+
+	for (i = 0; i < W->nHerois; i++)
+	{
+		struct heroi_t *H = &W->Herois[i];
+		H->habilidades = cjto_destroi(H->habilidades);
+	}
+	free(W->Herois);
+	W->Herois = NULL;
+
+	for (i = 0; i < W->nBases; i++)
+	{
+		struct heroi_t *B = &W->Bases[i];
+		B->presentes = cjto_destroi(B->presentes);
+		B->habilidades = cjto_destroi(B->habilidades);
+		B->espera = fila_destroi(B->espera);
+	}
+	free(W->Bases);
+	W->Bases = NULL;
+
+	for (i = 0; i < W->nMissoes; i++)
+	{
+		struct heroi_t *M = &W->Missoes[i];
+		M->habilidades = cjto_destroi(M->habilidades);
+	}
+	free(W->Missoes);
+	W->Missoes = NULL;
+
+	free(W);
+}

@@ -46,7 +46,7 @@ int main ()
 	struct mundo_t *W = inicia_mundo();
 
 	// executar o laço de simulação
-	LEF = *fprio_cria();
+	LEF = fprio_cria();
 	eventos_iniciais(W);
 	executa_simulacao(W);
 

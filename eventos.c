@@ -54,7 +54,7 @@ void recalcula_habilidades (struct mundo_t *W, struct base_t *B)
 	B->habilidades = cjto_destroi(B->habilidades);
 
 	B->habilidades = cjto_cria(N_HABILIDADES);
-	for (i = 0; i < N_HEROIS; j++) 
+	for (i = 0; i < N_HEROIS; i++) 
 	{
 		struct heroi_t *H_presente = &W->Herois[i];
 		if (cjto_pertence(B->presentes, H_presente->ID)) B->habilidades = cjto_uniao(B->habilidades, H_presente->habilidades); // se o heroi pertence aos presentes da base, guarda seu cjto de habilidades }
@@ -287,7 +287,7 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 					struct heroi_t *H = &W->Herois[i];
 					if (H->xp > maior_xp)
 					{
-						maior_xp = H->xp
+						maior_xp = H->xp;
 						heroi_mais_xp = i;
 					}
 				}
@@ -439,4 +439,6 @@ void executa_simulacao (struct mundo_t *W)
 		
 		free(evento);
 	}
+
+	fila_destroi(LEF);
 }
