@@ -7,6 +7,7 @@
 #include "conjunto.h"
 #include "fila.h"
 #include "fprio.h"
+#include "funcoes.h"
 
 void agenda_evento (int tipo, int tempo, int heroiID, int baseID, int missaoID, struct fprio_t *LEF)
 {

@@ -105,8 +105,6 @@ void inicia_missoes (struct mundo_t *W)
 
 void destroi_mundo (struct mundo_t *W)
 {
-	int i;
-
 	if (W == NULL) return;
 
 	destroi_herois(W);

@@ -82,4 +82,10 @@ void inicia_missoes (struct mundo_t *W);
 
 void destroi_mundo (struct mundo_t *W);
 
+void destroi_herois (struct mundo_t *W);
+
+void destroi_bases (struct mundo_t *W);
+
+void destroi_missoes (struct mundo_t *W);
+
 #endif
