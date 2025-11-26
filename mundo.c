@@ -6,7 +6,7 @@
 #include "fila.h"
 #include "fprio.h"
 #include "eventos.h"
-#include "funcoes.c"
+#include "funcoes.h"
 
 struct mundo_t *inicia_mundo ()
 {
