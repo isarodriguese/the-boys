@@ -6,6 +6,7 @@
 #include "fila.h"
 #include "fprio.h"
 #include "eventos.h"
+#include "funcoes.c"
 
 struct mundo_t *inicia_mundo ()
 {
@@ -56,10 +57,10 @@ void inicia_herois (struct mundo_t *W)
 		H->ID = i;
 		H->xp = 0;
 		H->vivo = 1;
-		H->paciencia = rand() % (101); //[0...100]
-		H->velocidade = (rand() % (5000 - 50 + 1)) + 50; //[50...5000]
+		H->paciencia = num_aleat(0, 100); //[0...100]
+		H->velocidade = num_aleat(50, 5000); //[50...5000]
 
-		int tam_cjto = (rand() % (3 - 1 + 1)) + 1; //[1...3]
+		int tam_cjto = num_aleat(1, 3); //[1...3]
 		H->habilidades = cjto_aleat(tam_cjto, N_HABILIDADES);
 	}
 }
@@ -74,9 +75,9 @@ void inicia_bases (struct mundo_t *W)
 
 		B->ID = i;
 		B->nMissoes = 0;
-		B->local.x = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
-		B->local.y = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
-		B->lotacao = (rand() % (10 - 3 + 1)) + 3;
+		B->local.x = num_aleat(0, N_TAMANHO_MUNDO - 1);
+		B->local.y = num_aleat(0, N_TAMANHO_MUNDO - 1);
+		B->lotacao = num_aleat(3, 10);
 		B->presentes = cjto_cria(N_HEROIS);
 		B->habilidades = cjto_cria(N_HABILIDADES);
 		B->espera = fila_cria();
@@ -95,9 +96,9 @@ void inicia_missoes (struct mundo_t *W)
 		M->ID = i;
 		M->tentativas = 1;
 		M->cumprida = 0;
-		M->local.x = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
-		M->local.y = (rand() % (N_TAMANHO_MUNDO - 1 - 0 + 1)) + 0;
-		int tam_cjto = (rand() % (10 - 6 + 1)) + 6; //[6...10]
+		M->local.x = num_aleat(0, N_TAMANHO_MUNDO - 1);
+		M->local.y = num_aleat(0, N_TAMANHO_MUNDO - 1);
+		int tam_cjto = num_aleat(6, 10);
 		M->habilidades = cjto_aleat(tam_cjto, N_HABILIDADES);
 	}
 }
@@ -108,6 +109,19 @@ void destroi_mundo (struct mundo_t *W)
 
 	if (W == NULL) return;
 
+	destroi_herois(W);
+	destroi_bases(W);
+	destroi_missoes(W);
+
+	fprio_destroi(W->LEF);
+
+	free(W);
+}
+
+void destroi_herois (struct mundo_t *W)
+{
+	int i;
+
 	for (i = 0; i < W->nHerois; i++)
 	{
 		struct heroi_t *H = &W->Herois[i];
@@ -115,6 +129,11 @@ void destroi_mundo (struct mundo_t *W)
 	}
 	free(W->Herois);
 	W->Herois = NULL;
+}
+
+void destroi_bases (struct mundo_t *W)
+{
+	int i;
 
 	for (i = 0; i < W->nBases; i++)
 	{
@@ -125,6 +144,11 @@ void destroi_mundo (struct mundo_t *W)
 	}
 	free(W->Bases);
 	W->Bases = NULL;
+}
+
+void destroi_missoes (struct mundo_t *W)
+{
+	int i;
 
 	for (i = 0; i < W->nMissoes; i++)
 	{
@@ -133,8 +157,4 @@ void destroi_mundo (struct mundo_t *W)
 	}
 	free(W->Missoes);
 	W->Missoes = NULL;
-
-	fprio_destroi(W->LEF);
-
-	free(W);
 }

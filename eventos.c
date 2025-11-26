@@ -66,15 +66,15 @@ void eventos_iniciais (struct mundo_t *W)
 	{
 		struct heroi_t *H = &W->Herois[i];
 
-		H->baseID = rand() % (N_BASES); //[0...N_BASES-1]
-		int T = rand() % (4320 - 0 + 1);
+		H->baseID = num_aleat(0, N_BASES - 1); //[0...N_BASES-1]
+		int T = num_aleat(0, 4320);
 		agenda_evento(EV_CHEGA, T, H->ID, H->baseID, -1, W->LEF); //na lef chega (tempo, H, base)
 	}
 
 	//missoes
 	for (i = 0; i < N_MISSOES; i++)
 	{
-		int T = rand() % (T_FIM_DO_MUNDO - 0 + 1);
+		int T = num_aleat(0, T_FIM_DO_MUNDO);
 		agenda_evento(EV_MISSAO, T, -1, -1, i, W->LEF); //na lef missao (tempo, M)
 	}
 
@@ -124,7 +124,7 @@ void evento_espera (struct mundo_t *W, struct evento_t *evento, int T)
 
 void evento_desiste (struct mundo_t *W, struct evento_t *evento, int T)
 {
-	int destino = rand() % (N_BASES);
+	int destino = num_aleat(0, N_BASES - 1);
 	struct base_t *D = &W->Bases[destino];
 	struct heroi_t *H = &W->Herois[evento->heroiID];
 
@@ -148,7 +148,7 @@ void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T)
 		struct heroi_t *H = &W->Herois[heroi];
 		cjto_insere(B->presentes, H->ID);
 
-		//insere as habilidades do heroi nas habilidades da base
+		//insere as habilidades do heroi nas habilidades da base função
 		struct cjto_t *novo = cjto_uniao(B->habilidades, H->habilidades);
 		B->habilidades = cjto_destroi(B->habilidades);
 		B->habilidades = novo;
@@ -162,7 +162,7 @@ void evento_entra (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
 	struct base_t *B = &W->Bases[evento->baseID];
-	int TPB = 15 + H->paciencia * ((rand() % (20)) + 1);
+	int TPB = 15 + H->paciencia * num_aleat(1, 20);
 
 	printf("%6d: ENTRA HEROI %2d BASE %d (%2d/%2d) SAI %d\n", T, H->ID, B->ID, B->presentes->num, B->lotacao, T + TPB);
 	agenda_evento(EV_SAI, T + TPB, H->ID, B->ID, -1, W->LEF); // na lef SAI (agora + TPB, H, B) 
@@ -178,7 +178,7 @@ void evento_sai (struct mundo_t *W, struct evento_t *evento, int T)
 	// refaz o cjto de habilidades de todos os herois da base
 	recalcula_habilidades(W, B);
 
-	int destino = rand() % (N_BASES);
+	int destino = num_aleat(0, N_BASES - 1);
 	struct base_t *D = &W->Bases[destino];
 
 	printf("%6d: SAI HEROI %2d BASE %d (%2d/%2d)\n", T, H->ID, B->ID, B->presentes->num, B->lotacao);
@@ -235,14 +235,12 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 	for (i = 0; i < N_BASES; i++)
 	{
 		struct base_t *B = &W->Bases[i]; //base com ID = i;
+		int distancia = distancia_cartesiana(M->local, B->local);
+		imprime_depuracao(W, B, M, distancia, T);
 		
 		//verifica se o cjto de todas as habilidades dos herois presentes nas bases contém o cjto de habilidades da missão
 		if (cjto_contem(B->habilidades, M->habilidades))
-		{
-			int distancia = sqrt((M->local.x - B->local.x)*(M->local.x - B->local.x) + (M->local.y - B->local.y)*(M->local.y - B->local.y));
-			
-			imprime_depuracao(W, B, M, distancia, T);
-			
+		{	
 			if ((distancia < menor_d_apta) || (menor_d_apta == -1))
 			{
 				menor_d_apta = distancia; // se a distancia é menor q a distancia dita como menor, atualiza a menor
@@ -251,10 +249,6 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 		}
 		else
 		{
-			int distancia = sqrt((M->local.x - B->local.x)*(M->local.x - B->local.x) + (M->local.y - B->local.y)*(M->local.y - B->local.y));
-			
-			imprime_depuracao(W, B, M, distancia, T);
-
 			if ((distancia < menor_d_inapta) || (menor_d_inapta == -1))
 			{
 				menor_d_inapta = distancia;
