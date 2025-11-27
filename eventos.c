@@ -7,7 +7,7 @@
 #include "conjunto.h"
 #include "fila.h"
 #include "fprio.h"
-#include "funcoes.h"
+#include "auxiliares.h"
 
 void agenda_evento (int tipo, int tempo, int heroiID, int baseID, int missaoID, struct fprio_t *LEF)
 {
@@ -66,6 +66,30 @@ struct cjto_t *cjto_uniao_atualiza (struct cjto_t *principal, struct cjto_t *ins
 	return novo;
 }
 
+int heroi_maior_xp (struct base_t *B)
+{
+	int i, heroi_mais_xp;
+	int maior_xp = -1;
+
+	for (i = 0; i < N_HEROIS; i++)
+	{
+		if (cjto_pertence(BMP->presentes, i))
+		{
+			struct heroi_t *H = &W->Herois[i];
+
+			if (H->vivo == 0) continue;
+
+			if (H->xp > maior_xp)
+			{
+				maior_xp = H->xp;
+				heroi_mais_xp = i;
+			}
+		}
+	}
+
+	return heroi_mais_xp;
+}
+
 void eventos_iniciais (struct mundo_t *W)
 {
 	int i;
@@ -94,7 +118,7 @@ void eventos_iniciais (struct mundo_t *W)
 void evento_chega (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
-	if (H->vivo == 0) return;
+	if (!H->vivo) return;
 
 	struct base_t *B = &W->Bases[evento->baseID];
 
@@ -161,7 +185,6 @@ void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T)
 		fila_retira(B->espera, &heroi);
 
 		struct heroi_t *H = &W->Herois[heroi];
-
 		if (H->vivo == 0) continue;
 
 		cjto_insere(B->presentes, H->ID);
@@ -214,7 +237,7 @@ void evento_viaja (struct mundo_t *W, struct evento_t *evento, int T)
 	struct base_t *D = &W->Bases[evento->baseID];
 	struct base_t *B = &W->Bases[H->baseID];
 
-	int distancia = sqrt((D->local.x - B->local.x)*(D->local.x - B->local.x) + (D->local.y - B->local.y)*(D->local.y - B->local.y));
+	int distancia = distancia_cartesiana(D->local, B->local);
 	int duracao = distancia / H->velocidade;
 
 	printf("%6d: VIAJA HEROI %2d BASE %d BASE %d DIST %d VEL %d CHEGA %d\n", T, H->ID, B->ID, D->ID, distancia, H->velocidade, T + duracao);
@@ -247,6 +270,7 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 
 	int i;
 
+	int id_heroi = -1;
 	int menor_d_apta = -1;
 	int BMP_apta = -1;
 
@@ -279,65 +303,50 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 		}
 	}
 
-	if (BMP_apta == -1)
+	if (BMP_apta) 
 	{
-		if ((W->nCompostosV != 0) && (T % 2500 == 0))
+		struct base_t *BMP = &W->Bases[BMP_apta];
+		missao_cumprida(W, M, BMP);
+		incrementa_xp()
+		return;
+	}
+
+	if ((W->nCompostosV != 0) && (T % 2500 == 0))
+	{
+		struct base_t *BMP = &W->Bases[BMP_inapta];
+
+		W->nCompostosV--;
+
+		int id_heroi = heroi_maior_xp(BMP);
+		
+		for (i = 0; i < N_HEROIS; i++)
 		{
-			struct base_t *BMP = &W->Bases[BMP_inapta];
-
-			W->nCompostosV--;
-			M->cumprida = 1;
-			BMP->nMissoes++;
-
-			int maior_xp = -1;
-			int heroi_mais_xp;
-			for (i = 0; i < N_HEROIS; i++)
+			if (cjto_pertence(BMP->presentes, i))
 			{
-				if (cjto_pertence(BMP->presentes, i))
+				struct heroi_t *H = &W->Herois[i];
+
+				if (!H->vivo) continue;
+
+				if (i == id_heroi)
 				{
-					struct heroi_t *H = &W->Herois[i];
+					H->habilidades = cjto_uniao_atualiza(H->habilidades, M->habilidades);
 
-					if (H->vivo == 0) continue;
-
-					if (H->xp > maior_xp)
-					{
-						maior_xp = H->xp;
-						heroi_mais_xp = i;
-					}
-				}
-			}
-			for (i = 0; i < N_HEROIS; i++)
-			{
-				if (cjto_pertence(BMP->presentes, i))
-				{
-					struct heroi_t *H = &W->Herois[i];
-
-					if (H->vivo == 0) continue;
-
-					if (i == heroi_mais_xp) 
-					{
-						//leak
-						H->habilidades = cjto_uniao_atualiza(H->habilidades, M->habilidades);
-
-						//insere as habilidades do heroi nas habilidades da base
-						BMP->habilidades = cjto_uniao_atualiza(BMP->habilidades, H->habilidades);
-
-						printf("%6d: MISSAO %d CUMPRIDA BASE %d HABS: [ ", T, M->ID, BMP->ID);
-						cjto_imprime(BMP->habilidades);
-						printf(" ]\n");
-
-						agenda_evento(EV_MORRE, T, H->ID, BMP->ID, M->ID, W->LEF); //na lef evento morre(agora, H) adiciona missão para poder imprimir no evento morre
-					}	
-					else H->xp++;
-				}
+					//insere as habilidades do heroi nas habilidades da base
+					BMP->habilidades = cjto_uniao_atualiza(BMP->habilidades, H->habilidades);
+					agenda_evento(EV_MORRE, T, H->ID, BMP->ID, M->ID, W->LEF); //na lef evento morre(agora, H) adiciona missão para poder imprimir no evento morre
+				}	
+				else H->xp++;
 			}
 		}
-		else
-		{
-			agenda_evento(EV_MISSAO, T + 24*60, -1, -1, M->ID, W->LEF); //na lef o evento missao para o dia seguinte
-			M->tentativas++;
-			printf("%6d: MISSAO %d IMPOSSIVEL\n", T, M->ID);
-		}
+
+		missao_cumprida(W, M, BMP);
+		return;
+	}
+	else
+	{
+		agenda_evento(EV_MISSAO, T + 24*60, -1, -1, M->ID, W->LEF); //na lef o evento missao para o dia seguinte
+		M->tentativas++;
+		printf("%6d: MISSAO %d IMPOSSIVEL\n", T, M->ID);
 	}
 
 	else
@@ -353,7 +362,7 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 			{
 				struct heroi_t *H = &W->Herois[i];
 
-				if (H->vivo == 0) continue;
+				if (!H->vivo) continue;
 
 			 	H->xp++;
 			}
@@ -364,10 +373,36 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 	}
 }
 
-void evento_fim (struct mundo_t *W, struct evento_t *evento, int T)
+void missao_cumprida (struct mundo_t *W, struct missao_t *M, struct base_t *B)
 {
-	(void)evento;
-	 
+	M->cumprida = 1;
+	B->nMissoes++;
+
+	printf("%6d: MISSAO %d CUMPRIDA BASE %d HABS: [ ", T, M->ID, B->ID);
+	cjto_imprime(B->habilidades);
+	printf(" ]\n");
+}
+
+incrementa_xp (struct base_t *B, heroi_id)
+{
+	if (heroi_id)
+	{
+		for (i = 0; i < N_HEROIS; i++)
+		{
+			if (cjto_pertence(BMP->presentes, i))
+			{
+				struct heroi_t *H = &W->Herois[i];
+
+				if (!H->vivo) continue;
+
+				H->xp++;
+			}
+		}
+	}
+}
+
+void evento_fim (struct mundo_t *W, int T)
+{	 
 	int i;
 	int herois_mortos = 0;
 	int missoes_cumpridas = 0;
@@ -453,7 +488,7 @@ void executa_simulacao (struct mundo_t *W)
 		else if (tipo == EV_VIAJA) evento_viaja(W, evento, T);
 		else if (tipo == EV_MORRE) evento_morre(W, evento, T);
 		else if (tipo == EV_MISSAO) evento_missao(W, evento, T);
-		else if (tipo == EV_FIM) evento_fim(W, evento, T);
+		else if (tipo == EV_FIM) evento_fim(W, T);
 		
 		free(evento);
 	}

@@ -11,11 +11,7 @@
 #define N_MISSOES (T_FIM_DO_MUNDO / 100)
 #define N_COMPOSTOS_V (N_HABILIDADES * 3)
 
-struct coord_t
-{
-	int x;
-	int y;
-};
+#include "auxiliares.h"
 
 struct heroi_t
 {

@@ -1,7 +1,11 @@
-#ifndef FUNCOES
-#define FUNCOES
+#ifndef AUXILIARES
+#define AUXILIARES
 
-#include "mundo.h"
+struct coord_t
+{
+	int x;
+	int y;
+};
 
 int num_aleat (int min, int max);
 
