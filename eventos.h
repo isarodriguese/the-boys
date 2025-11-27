@@ -22,11 +22,13 @@ struct evento_t
     int missaoID;
 };
 
-void insere_na_LEF (int tipo, int tempo, int heroiID, int baseID, int missaoID);
+void agenda_evento (int tipo, int tempo, int heroiID, int baseID, int missaoID, struct fprio_t *LEF);
 
 void imprime_depuracao (struct mundo_t *W, struct base_t *B, struct missao_t *M, int distancia, int T);
 
 void recalcula_habilidades (struct mundo_t *W, struct base_t *B);
+
+struct cjto_t *cjto_uniao_atualiza (struct cjto_t *principal, struct cjto_t *inserido);
 
 void eventos_iniciais (struct mundo_t *W);
 
@@ -35,6 +37,8 @@ void evento_chega (struct mundo_t *W, struct evento_t *evento, int T);
 void evento_espera (struct mundo_t *W, struct evento_t *evento, int T);
 
 void evento_desiste (struct mundo_t *W, struct evento_t *evento, int T);
+
+void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T);
 
 void evento_entra (struct mundo_t *W, struct evento_t *evento, int T);
 
@@ -49,5 +53,3 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T);
 void evento_fim (struct mundo_t *W, struct evento_t *evento, int T);
 
 void executa_simulacao (struct mundo_t *W);
-
-#endif

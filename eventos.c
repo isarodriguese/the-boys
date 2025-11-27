@@ -54,8 +54,16 @@ void recalcula_habilidades (struct mundo_t *W, struct base_t *B)
 	for (i = 0; i < N_HEROIS; i++) 
 	{
 		struct heroi_t *H_presente = &W->Herois[i];
-		if (cjto_pertence(B->presentes, H_presente->ID)) B->habilidades = cjto_uniao(B->habilidades, H_presente->habilidades); // se o heroi pertence aos presentes da base, guarda seu cjto de habilidades }
+		if (cjto_pertence(B->presentes, H_presente->ID)) B->habilidades = cjto_uniao_atualiza(B->habilidades, H_presente->habilidades); // se o heroi pertence aos presentes da base, guarda seu cjto de habilidades }
 	}
+}
+
+struct cjto_t *cjto_uniao_atualiza (struct cjto_t *principal, struct cjto_t *inserido)
+{
+	struct cjto_t *novo = cjto_uniao(principal, inserido);
+	principal = cjto_destroi(principal);
+	
+	return novo;
 }
 
 void eventos_iniciais (struct mundo_t *W)
@@ -86,8 +94,10 @@ void eventos_iniciais (struct mundo_t *W)
 void evento_chega (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
+	if (H->vivo == 0) return;
+
 	struct base_t *B = &W->Bases[evento->baseID];
-	
+
 	H->baseID = B->ID;
 
 	bool espera;
@@ -112,6 +122,8 @@ void evento_chega (struct mundo_t *W, struct evento_t *evento, int T)
 void evento_espera (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
+	if (H->vivo == 0) return;
+
 	struct base_t *B = &W->Bases[evento->baseID];
 
 	fila_insere(B->espera, H->ID);
@@ -125,9 +137,11 @@ void evento_espera (struct mundo_t *W, struct evento_t *evento, int T)
 
 void evento_desiste (struct mundo_t *W, struct evento_t *evento, int T)
 {
+	struct heroi_t *H = &W->Herois[evento->heroiID];
+	if (H->vivo == 0) return;
+
 	int destino = num_aleat(0, N_BASES - 1);
 	struct base_t *D = &W->Bases[destino];
-	struct heroi_t *H = &W->Herois[evento->heroiID];
 
 	printf("%6d: DESISTE HEROI %2d BASE %d\n", T, H->ID, evento->baseID);
 	agenda_evento(EV_VIAJA, T, H->ID, D->ID, -1, W->LEF); //na lef o evento viaja(agora, H, D)
@@ -147,12 +161,13 @@ void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T)
 		fila_retira(B->espera, &heroi);
 
 		struct heroi_t *H = &W->Herois[heroi];
+
+		if (H->vivo == 0) continue;
+
 		cjto_insere(B->presentes, H->ID);
 
 		//insere as habilidades do heroi nas habilidades da base função
-		struct cjto_t *novo = cjto_uniao(B->habilidades, H->habilidades);
-		B->habilidades = cjto_destroi(B->habilidades);
-		B->habilidades = novo;
+		B->habilidades = cjto_uniao_atualiza(B->habilidades, H->habilidades);
 
 		printf("%6d: AVISA PORTEIRO BASE %d ADMITE %2d\n", T, B->ID, H->ID);
 		agenda_evento(EV_ENTRA, T, H->ID, B->ID, -1, W->LEF); //na lef o evento ENTRA(agora, H', B)
@@ -162,6 +177,8 @@ void evento_avisa (struct mundo_t *W, struct evento_t *evento, int T)
 void evento_entra (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
+	if (H->vivo == 0) return;
+
 	struct base_t *B = &W->Bases[evento->baseID];
 	int TPB = 15 + H->paciencia * num_aleat(1, 20);
 
@@ -172,6 +189,8 @@ void evento_entra (struct mundo_t *W, struct evento_t *evento, int T)
 void evento_sai (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
+	if (H->vivo == 0) return;
+
 	struct base_t *B = &W->Bases[evento->baseID];
 
 	cjto_retira(B->presentes, H->ID);
@@ -190,6 +209,8 @@ void evento_sai (struct mundo_t *W, struct evento_t *evento, int T)
 void evento_viaja (struct mundo_t *W, struct evento_t *evento, int T)
 {
 	struct heroi_t *H = &W->Herois[evento->heroiID];
+	if (H->vivo == 0) return;
+
 	struct base_t *D = &W->Bases[evento->baseID];
 	struct base_t *B = &W->Bases[H->baseID];
 
@@ -275,6 +296,9 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 				if (cjto_pertence(BMP->presentes, i))
 				{
 					struct heroi_t *H = &W->Herois[i];
+
+					if (H->vivo == 0) continue;
+
 					if (H->xp > maior_xp)
 					{
 						maior_xp = H->xp;
@@ -287,14 +311,16 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 				if (cjto_pertence(BMP->presentes, i))
 				{
 					struct heroi_t *H = &W->Herois[i];
+
+					if (H->vivo == 0) continue;
+
 					if (i == heroi_mais_xp) 
 					{
-						H->habilidades = cjto_uniao(H->habilidades, M->habilidades); //heroi com mais xp recebe todas as habilidades necessárias para a missão (toma compostoV)
+						//leak
+						H->habilidades = cjto_uniao_atualiza(H->habilidades, M->habilidades);
 
 						//insere as habilidades do heroi nas habilidades da base
-						struct cjto_t *novo = cjto_uniao(BMP->habilidades, H->habilidades);
-						BMP->habilidades = cjto_destroi(BMP->habilidades);
-						BMP->habilidades = novo;
+						BMP->habilidades = cjto_uniao_atualiza(BMP->habilidades, H->habilidades);
 
 						printf("%6d: MISSAO %d CUMPRIDA BASE %d HABS: [ ", T, M->ID, BMP->ID);
 						cjto_imprime(BMP->habilidades);
@@ -326,6 +352,9 @@ void evento_missao (struct mundo_t *W, struct evento_t *evento, int T)
 			if (cjto_pertence(BMP->presentes, i))
 			{
 				struct heroi_t *H = &W->Herois[i];
+
+				if (H->vivo == 0) continue;
+
 			 	H->xp++;
 			}
 		}
@@ -393,7 +422,7 @@ void evento_fim (struct mundo_t *W, struct evento_t *evento, int T)
 	sucesso = (missoes_cumpridas * 100.0) / N_MISSOES;
 	printf("MISSOES CUMPRIDAS: %d/%d (%.1f%%)\n", missoes_cumpridas, N_MISSOES, sucesso);
 
-	media_tentativas = tentativas_totais / N_MISSOES;
+	media_tentativas = tentativas_totais / (double) N_MISSOES;
 	printf("TENTATIVAS/MISSAO: MIN %d, MAX %d, MEDIA %.1f\n", tentativas_min, tentativas_max, media_tentativas);
 
 	taxa_mortalidade = (herois_mortos * 100.0) /  N_HEROIS;
