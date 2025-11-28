@@ -8,11 +8,11 @@ MAIN    = theboys
 ENTREGA = $(MAIN)
 
 # lista de arquivos de cabeçalho (a completar)
-HDR = fila.h fprio.h conjunto.h mundo.h eventos.h funcoes.h auxiliares.h
+HDR = fila.h fprio.h conjunto.h mundo.h eventos.h auxiliares.h
 
 # lista de arquivos-objeto (a completar)
 # não inclua conjunto.o, senão ele será removido com "make clean"
-OBJ = fila.o fprio.o theboys.o mundo.o eventos.o funcoes.o auxiliares.o
+OBJ = fila.o fprio.o theboys.o mundo.o eventos.o auxiliares.o
 
 # construir o executável
 $(MAIN): $(MAIN).o $(OBJ) conjunto.o
@@ -25,7 +25,6 @@ fila.o: fila.c fila.h
 fprio.o: fprio.c fprio.h
 mundo.o: mundo.c mundo.h
 eventos.o: eventos.c eventos.h
-funcoes.o: funcoes.c funcoes.h
 auxiliares.o: auxiliares.c auxiliares.h
 
 # executar

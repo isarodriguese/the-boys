@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
+#include "auxiliares.h"
 
 int num_aleat (int min, int max)
 {
