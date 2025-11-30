@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include <stdio.h>
 #include <time.h>
 #include "mundo.h"
 #include "conjunto.h"
@@ -14,7 +13,7 @@ struct mundo_t *inicia_mundo ()
 
 	struct mundo_t *W = malloc(sizeof(struct mundo_t));
 
-	if (W == NULL) return NULL;
+	if (!W) return NULL;
 
 	W->nHerois = N_HEROIS; 
 	W->Herois = malloc(N_HEROIS * sizeof(struct heroi_t));
@@ -25,7 +24,15 @@ struct mundo_t *inicia_mundo ()
 	W->nMissoes = N_MISSOES;
 	W->Missoes = malloc(N_MISSOES * sizeof(struct missao_t));
 
-	//verificar alocação de vetor!!!!
+	if ((!W->Herois) || (!W->Bases) || (!W->Missoes))
+	{
+		free(W->Herois);
+		free(W->Bases);
+		free(W->Missoes);
+		free(W);
+
+		return NULL;
+	}
 
 	W->nHabilidades = N_HABILIDADES;
 	W->nCompostosV = N_COMPOSTOS_V;
@@ -57,10 +64,10 @@ void inicia_herois (struct mundo_t *W)
 		H->ID = i;
 		H->xp = 0;
 		H->vivo = 1;
-		H->paciencia = num_aleat(0, 100); //[0...100]
-		H->velocidade = num_aleat(50, 5000); //[50...5000]
+		H->paciencia = num_aleat(0, 100);
+		H->velocidade = num_aleat(50, 5000);
 
-		int tam_cjto = num_aleat(1, 3); //[1...3]
+		int tam_cjto = num_aleat(1, 3);
 		H->habilidades = cjto_aleat(tam_cjto, N_HABILIDADES);
 	}
 }
