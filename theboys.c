@@ -1,17 +1,9 @@
 // programa principal do projeto "The Boys - 2025/2"
 // Autor: ISADORA RODRIGUES ESPINHA, GRR 20252213
 
-// seus #includes vão aqui
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-#include "conjunto.h"
 #include "eventos.h"
-#include "fila.h"
-#include "fprio.h"
 #include "mundo.h"
 
-// programa principal
 int main ()
 {
 	// iniciar o mundo
