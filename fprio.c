@@ -69,7 +69,7 @@ int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)
 		aux = f->prim;
 		ant = NULL;
 
-		while ((aux != f->fim) && (aux->prio <= prio))
+		while ((aux != NULL) && (aux->prio <= prio))
 		{
 			if (aux->item == item) //se o item já está na fila, ele não é inserido
 			{
@@ -84,6 +84,8 @@ int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)
 
 		if (ant == NULL) f->prim = novo;
 		else ant->prox = novo;
+
+		if (aux == NULL) f->fim = novo;
 	}
 
 	f->num++;
