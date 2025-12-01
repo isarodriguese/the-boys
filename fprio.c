@@ -26,16 +26,13 @@ struct fprio_t *fprio_destroi (struct fprio_t *f)
 	if (f == NULL) return NULL;
 
 	atual = f->prim;
-	while (atual != f->fim)
+	while (atual != NULL)
 	{
 		prox = atual->prox;
 		free(atual->item);
 		free(atual);
 		atual = prox;
 	}
-
-	free(atual->item); //libera o último nodo que não entra no laço
-	free(atual);
 
 	free(f);
 
