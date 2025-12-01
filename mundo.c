@@ -26,7 +26,7 @@ struct mundo_t *inicia_mundo ()
 
 	W->LEF = fprio_cria();
 
-	if ((!W->Herois) || (!W->Bases) || (!W->Missoes))
+	if ((!W->Herois) || (!W->Bases) || (!W->Missoes) || (!W->LEF))
 	{
 		free(W->Herois);
 		free(W->Bases);
