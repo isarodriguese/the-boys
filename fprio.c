@@ -44,7 +44,7 @@ struct fprio_t *fprio_destroi (struct fprio_t *f)
 // na ordem em que inseriu).
 // Inserir duas vezes o mesmo item (o mesmo ponteiro) é um erro.
 // Retorno: número de itens na fila após a operação ou -1 se erro.
-int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)//conferir
+int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)
 {
 	if ((f == NULL) || (item == NULL)) return -1;
 	
@@ -69,7 +69,7 @@ int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)//conferir
 		aux = f->prim;
 		ant = NULL;
 
-		while ((aux != f->fim) && (aux->prio <= prio)) //f->fim?
+		while ((aux != f->fim) && (aux->prio <= prio))
 		{
 			if (aux->item == item) //se o item já está na fila, ele não é inserido
 			{
@@ -131,8 +131,6 @@ int fprio_tamanho (struct fprio_t *f)
 // espaço entre valores, sem espaços antes ou depois e sem nova linha.
 void fprio_imprime (struct fprio_t *f)
 {
-	//if ((f == NULL) || (f->prim == NULL)) return; 
-
 	struct fpnodo_t *aux;
 
 	aux = f->prim;
