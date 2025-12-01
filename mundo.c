@@ -24,11 +24,14 @@ struct mundo_t *inicia_mundo ()
 	W->nMissoes = N_MISSOES;
 	W->Missoes = malloc(N_MISSOES * sizeof(struct missao_t));
 
+	W->LEF = fprio_cria();
+
 	if ((!W->Herois) || (!W->Bases) || (!W->Missoes))
 	{
 		free(W->Herois);
 		free(W->Bases);
 		free(W->Missoes);
+		fprio_destroi(W->LEF);
 		free(W);
 
 		return NULL;
@@ -42,8 +45,6 @@ struct mundo_t *inicia_mundo ()
 	W->relogio = T_INICIO;
 	W->tamanho.x = N_TAMANHO_MUNDO;
 	W->tamanho.y = N_TAMANHO_MUNDO;
-
-	W->LEF = fprio_cria();
 
 	inicia_herois(W);
 	inicia_bases(W);
@@ -112,7 +113,7 @@ void inicia_missoes (struct mundo_t *W)
 
 void destroi_mundo (struct mundo_t *W)
 {
-	if (W == NULL) return;
+	if (!W) return;
 
 	destroi_herois(W);
 	destroi_bases(W);
