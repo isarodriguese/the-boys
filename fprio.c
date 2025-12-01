@@ -71,7 +71,7 @@ int fprio_insere (struct fprio_t *f, void *item, int tipo, int prio)
 
 		while ((aux != NULL) && (aux->prio <= prio))
 		{
-			if (aux->item == item) //se o item já está na fila, ele não é inserido
+			if (aux->item == item) // Se o item já está na fila, ele não é inserido
 			{
 				free(novo);
 				return -1;
@@ -136,7 +136,7 @@ void fprio_imprime (struct fprio_t *f)
 	struct fpnodo_t *aux;
 
 	aux = f->prim;
-	while (aux != f->fim)
+	while (aux->prox != NULL)
 	{
 		printf("(%d %d) ", aux->tipo, aux->prio);
 		aux = aux->prox;

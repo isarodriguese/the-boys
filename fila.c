@@ -26,14 +26,13 @@ struct fila_t *fila_destroi (struct fila_t *f)
 	if (f == NULL) return NULL;
 
 	atual = f->prim;
-	while (atual != f->ult)
+	while (atual != NULL)
 	{
 		prox = atual->prox;
 		free(atual);
 		atual = prox;
 	}
 
-	free(f->ult);
 	free(f);
 
 	return NULL;
