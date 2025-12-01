@@ -18,10 +18,10 @@ void agenda_evento (int tipo, int tempo, int heroiID, int baseID, int missaoID, 
 	fprio_insere(LEF, evento, tipo, tempo);
 }
 
-struct cjto_t *uniao_cjto_habilidades (struct cjto_t *principal, struct cjto_t *inserido)
+struct cjto_t *uniao_cjto_habilidades (struct cjto_t *acumulado, struct cjto_t *adicional)
 {
-	struct cjto_t *novo = cjto_uniao(principal, inserido);
-	principal = cjto_destroi(principal);
+	struct cjto_t *novo = cjto_uniao(acumulado, adicional);
+	acumulado = cjto_destroi(acumulado);
 	
 	return novo;
 }
@@ -31,8 +31,8 @@ void refaz_cjto_habilidades (struct mundo_t *W, struct base_t *B)
 	int i;
 	
 	B->habilidades = cjto_destroi(B->habilidades);
-
 	B->habilidades = cjto_cria(N_HABILIDADES);
+
 	for (i = 0; i < N_HEROIS; i++) 
 	{
 		struct heroi_t *H_presente = &W->Herois[i];
@@ -270,13 +270,12 @@ void evento_chega (struct mundo_t *W, struct evento_t *evento, int T)
 	{
 		printf("%6d: CHEGA HEROI %2d BASE %d (%2d/%2d) ESPERA\n", T, H->ID, H->baseID, B->presentes->num, B->lotacao);
 		agenda_evento(EV_ESPERA, T, H->ID, H->baseID, -1, W->LEF);
+		return;
 	}
 
-	else
-	{
-		printf("%6d: CHEGA HEROI %2d BASE %d (%2d/%2d) DESISTE\n", T, H->ID, H->baseID, B->presentes->num, B->lotacao);
-		agenda_evento(EV_DESISTE, T, H->ID, H->baseID, -1, W->LEF);
-	}
+	printf("%6d: CHEGA HEROI %2d BASE %d (%2d/%2d) DESISTE\n", T, H->ID, H->baseID, B->presentes->num, B->lotacao);
+	agenda_evento(EV_DESISTE, T, H->ID, H->baseID, -1, W->LEF);
+
 }
 
 void evento_espera (struct mundo_t *W, struct evento_t *evento, int T)
@@ -286,12 +285,13 @@ void evento_espera (struct mundo_t *W, struct evento_t *evento, int T)
 
 	struct base_t *B = &W->Bases[evento->baseID];
 
+	printf("%6d: ESPERA HEROI %2d BASE %d (%2d)\n", T, H->ID, B->ID, fila_tamanho(B->espera));
+
 	fila_insere(B->espera, H->ID);
 
 	int tam_fila = fila_tamanho(B->espera);
 	if (tam_fila > B->filaMAX) B->filaMAX = tam_fila;
 
-	printf("%6d: ESPERA HEROI %2d BASE %d (%2d)\n", T, H->ID, B->ID, fila_tamanho(B->espera) - 1);
 	agenda_evento(EV_AVISA, T, -1, B->ID, -1, W->LEF);
 }
 

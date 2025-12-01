@@ -28,7 +28,7 @@ struct evento_t
 void agenda_evento (int tipo, int tempo, int heroiID, int baseID, int missaoID, struct fprio_t *LEF);
 
 // Faz a união de dois conjuntos de habilidades, destruindo o conjunto de habilidades antigo
-struct cjto_t *uniao_cjto_habilidades (struct cjto_t *principal, struct cjto_t *inserido);
+struct cjto_t *uniao_cjto_habilidades (struct cjto_t *acumulado, struct cjto_t *adicional);
 
 // Imprime a depuração das missões em relação à base e aos heróis presentes nela
 void imprime_depuracao (struct mundo_t *W, struct base_t *B, struct missao_t *M, int distancia, int T);
@@ -94,7 +94,7 @@ void evento_viaja (struct mundo_t *W, struct evento_t *evento, int T);
 void evento_morre (struct mundo_t *W, struct evento_t *evento, int T);
 
 // Trata o evento de uma missão
-// Decide se existe base apta, se é possível usar o Composto V ou se a missão é impossível no momento,
+// Decide se existe base apta, se é possível usar o Composto V ou se a missão é impossível,
 // aplicando recompensas, marcando como cumprida ou reagendando para o dia seguinte
 void evento_missao (struct mundo_t *W, struct evento_t *evento, int T);
 
